@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DeepBlue - Platform Prototype</title>
+  <style>
+    /* ====== STYLES (DeepBlue theme) ====== */
+    :root{
+      --deep: #0b4f8a;
+      --mid: #0f77b7;
+      --accent: #ff8a00;
+      --bg: #f6fbff;
+      --card: #ffffff;
+      --muted: #6b7280;
+      --success: #16a34a;
+      --danger: #dc2626;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      direction: rtl;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background: linear-gradient(180deg,#f7fbff 0%, #eef7ff 100%);
+      color: #07223a;
+      min-height:100vh;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      padding:28px;
+    }
+    .container{width:1100px; max-width:95%;}
+    header{
+      display:flex; align-items:center; justify-content:space-between;
+      margin-bottom:18px;
+    }
+    .brand{
+      display:flex; gap:12px; align-items:center;
+    }
+    .logo{
+      width:52px;height:52px;border-radius:10px;
+      background:linear-gradient(135deg,var(--mid),var(--deep));
+      display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:20px;
+      box-shadow: 0 6px 20px rgba(15,77,134,.12);
+    }
+    h1{margin:0;font-size:20px}
+    .nav{
+      display:flex;gap:10px;align-items:center;
+    }
+    .btn{
+      background:var(--deep); color:white; padding:8px 14px;border-radius:8px;border:none; cursor:pointer;
+      font-weight:600; box-shadow: 0 6px 18px rgba(11,79,138,.12);
+    }
+    .btn.outline{background:transparent;color:var(--deep);border:1px solid rgba(11,79,138,.08)}
+    .grid{
+      display:grid; gap:16px;
+      grid-template-columns: 1fr 380px;
+      align-items:start;
+    }
+    .card{
+      background:var(--card); border-radius:12px; padding:18px; box-shadow:0 6px 24px rgba(13,71,114,.04);
+    }
+    .small{font-size:13px;color:var(--muted)}
+    .muted{color:var(--muted)}
+    .center{text-align:center}
+    /* dashboard widgets */
+    .widget-row{display:flex; gap:12px; margin-bottom:12px}
+    .widget{flex:1;padding:12px;border-radius:10px;background:linear-gradient(180deg,#fff,#f3fbff);box-shadow:0 6px 18px rgba(12,68,112,.04)}
+    .progress{height:10px;background:#e6f0fb;border-radius:8px;overflow:hidden}
+    .progress > span{display:block;height:100%;background:linear-gradient(90deg,var(--mid),var(--deep))}
+    /* forms */
+    label{display:block;margin-bottom:6px;font-weight:600}
+    input[type="text"],input[type="email"],select,textarea{
+      width:100%;padding:10px;border-radius:8px;border:1px solid #e6eef8;background:#fbfeff;
+    }
+    .row{display:flex; gap:12px}
+    .row .col{flex:1}
+    /* list */
+    .course-item{display:flex;gap:12px;align-items:center;border-radius:10px;padding:8px}
+    .pill{background:linear-gradient(90deg,var(--mid),var(--deep));color:white;padding:6px 8px;border-radius:8px;font-weight:700}
+    footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
+    /* mobile responsiveness */
+    @media (max-width:900px){
+      .grid{grid-template-columns:1fr}
+      .nav{display:none}
+    }
+    /* small badges */
+    .badge{font-size:12px;padding:6px 10px;border-radius:20px;background:#f1f7ff;color:var(--deep);border:1px solid rgba(15,119,183,.06)}
+    .linkish{color:var(--mid);cursor:pointer;text-decoration:underline}
+    /* messages */
+    .toast{padding:10px;border-radius:8px;background:#e8f7ee;color:var(--success);border:1px dashed rgba(22,163,74,.12);margin-top:8px}
+    .danger{background:#fff1f2;color:var(--danger);border:1px dashed rgba(220,38,38,.08)}
+    pre{white-space:pre-wrap;background:#0b1728;color:#dff2ff;padding:10px;border-radius:8px}
+  </style>
+</head>
+<body>
+  <div class="container" id="app">
+    <header>
+      <div class="brand">
+        <div class="logo">DB</div>
+        <div>
+          <h1>DeepBlue</h1>
+          <div class="small">منصة تمكين مهني - تجربة AI مدمجة</div>
+        </div>
+      </div>
+
+      <div class="nav">
+        <div class="small">مرحبًا، <span id="nav-username">ضيف</span></div>
+        <button class="btn" id="nav-dashboard">لوحة التحكم</button>
+        <button class="btn outline" id="nav-assess">ابدأ التشخيص</button>
+        <button class="btn outline" id="nav-logout">خروج</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- MAIN COLUMN -->
+      <div>
+        <!-- ROUTE CONTAINER -->
+        <div id="view-area">
+          <!-- Landing / Auth -->
+          <div id="view-landing" class="card">
+            <h2>أهلاً بيك في DeepBlue</h2>
+            <p class="small">ابدأ تشخيص سريع مجاني واكتشف خطة تعلم شخصية خلال دقائق. مناسب للطلبة والخريجين الجدد.</p>
+
+            <div style="margin-top:12px" class="row">
+              <div class="col">
+                <label>الاسم الكامل</label>
+                <input id="input-name" placeholder="اكتب اسمك">
+              </div>
+              <div class="col">
+                <label>البريد الإلكتروني</label>
+                <input id="input-email" placeholder="email@example.com">
+              </div>
+            </div>
+
+            <div style="margin-top:12px" class="row">
+              <div class="col">
+                <label>أنت</label>
+                <select id="select-role">
+                  <option value="student">طالب جامعي</option>
+                  <option value="graduate">خريج جديد</option>
+                  <option value="other">أخرى</option>
+                </select>
+              </div>
+              <div class="col">
+                <label>التخصص / الاهتمام</label>
+                <input id="input-field" placeholder="مثلاً: Biotechnology / Design / Marketing">
+              </div>
+            </div>
+
+            <div style="margin-top:14px;display:flex;gap:10px;align-items:center">
+              <button class="btn" id="btn-start-assess">ابدأ التشخيص الآن</button>
+              <button class="btn outline" id="btn-signup">سجل الآن</button>
+              <div class="small muted">أو <span class="linkish" onclick="go('login')">سجل دخول</span> لو عندك حساب</div>
+            </div>
+
+            <hr style="margin:18px 0">
+            <h3>لماذا DeepBlue؟</h3>
+            <ul>
+              <li>خطة تعلم مخصصة مدعومة بالذكاء الصناعي.</li>
+              <li>ورش عملية ومحاكاة لبيئة العمل.</li>
+              <li>توجيه فردي وفرص تدريب مع شركائنا.</li>
+            </ul>
+          </div>
+
+          <!-- ASSESSMENT VIEW -->
+          <div id="view-assessment" class="card" style="display:none">
+            <h2>تشخيص سريع للمهارات</h2>
+            <p class="small">اختبار قصير عشان نعرف مستواك ونبني خطة تناسبك.</p>
+
+            <div id="assess-area" style="margin-top:12px">
+              <div id="assess-step" class="card">
+                <label>اختر أهم ثلاث مهارات حابب تطورها الآن (اختاري/اختر)</label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button class="pill btn-outline-skill" data-val="communication">التواصل</button>
+                  <button class="pill btn-outline-skill" data-val="presentation">العرض</button>
+                  <button class="pill btn-outline-skill" data-val="team">العمل الجماعي</button>
+                  <button class="pill btn-outline-skill" data-val="ai-tools">أدوات الذكاء الاصطناعي</button>
+                  <button class="pill btn-outline-skill" data-val="linkedin">LinkedIn</button>
+                  <button class="pill btn-outline-skill" data-val="research">بحث علمي</button>
+                  <button class="pill btn-outline-skill" data-val="lab-skills">مهارات مخبرية</button>
+                </div>
+                <div class="small muted" style="margin-top:8px">اختاري 1-3 مهارات</div>
+                <div style="margin-top:12px">
+                  <button class="btn" id="assess-next">التالي</button>
+                </div>
+              </div>
+              <!-- spinner / result -->
+              <div id="assess-loading" style="display:none" class="card center">
+                <div class="small muted">جارٍ تحليل إجاباتك... لحظة</div>
+                <div style="height:36px"></div>
+                <div class="progress" style="width:80%;margin:auto"><span style="width:40%"></span></div>
+              </div>
+
+              <div id="assess-result" style="display:none" class="card">
+                <h3>نتيجة التشخيص</h3>
+                <div id="ai-result-text" class="small"></div>
+                <div style="margin-top:10px">
+                  <h4>خطة التعلم الموصى بها</h4>
+                  <div id="learning-path"></div>
+                </div>
+                <div style="margin-top:12px">
+                  <button class="btn" id="goto-dashboard">اذهب للوحة التحكم</button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- DASHBOARD VIEW -->
+          <div id="view-dashboard" class="card" style="display:none">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <h2>لوحة التحكم</h2>
+              <div class="small muted">مرحبًا، <strong id="user-greet"></strong></div>
+            </div>
+
+            <div class="widget-row" style="margin-top:12px">
+              <div class="widget">
+                <div class="small muted">تقدم عام</div>
+                <div class="progress" style="margin-top:8px"><span style="width:30%"></span></div>
+                <div class="small muted" style="margin-top:6px">30% مكتمل</div>
+              </div>
+              <div class="widget">
+                <div class="small muted">المهارة المُركّز عليها</div>
+                <div style="margin-top:8px;font-weight:700" id="focus-skill">—</div>
+                <div class="small muted" style="margin-top:6px">خطوة بخطة التعلم</div>
+              </div>
+              <div class="widget">
+                <div class="small muted">فرص قادمة</div>
+                <div style="margin-top:8px">Internship (شراكة مع شركة محلية)</div>
+                <div class="small muted" style="margin-top:6px">سجّل اهتمامك للحصول على ترشيح</div>
+              </div>
+            </div>
+
+            <div style="margin-top:12px" class="card">
+              <h3>مسارك التعليمي الحالي</h3>
+              <div id="dashboard-path"></div>
+            </div>
+
+            <div style="margin-top:12px" class="card">
+              <h3>كورسات مقترحة</h3>
+              <div class="course-item">
+                <div style="flex:1">
+                  <div style="font-weight:700">Presentation Mastery</div>
+                  <div class="small muted">تحسين مهارات العرض وإعداد الشرائح</div>
+                </div>
+                <div style="text-align:left">
+                  <button class="btn" onclick="openCourse('presentation')">افتح</button>
+                </div>
+              </div>
+
+              <div class="course-item">
+                <div style="flex:1">
+                  <div style="font-weight:700">LinkedIn & Career</div>
+                  <div class="small muted">بناء بروفايل احترافي والتسويق الذاتي</div>
+                </div>
+                <div style="text-align:left">
+                  <button class="btn" onclick="openCourse('linkedin')">افتح</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- COURSE PAGE -->
+          <div id="view-course" class="card" style="display:none">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <h2 id="course-title">عنوان الكورس</h2>
+              <div>
+                <span class="badge" id="course-tag">Skill</span>
+              </div>
+            </div>
+
+            <div style="margin-top:8px" id="course-body">
+              <!-- content injected -->
+            </div>
+
+          </div>
+
+          <!-- PROFILE -->
+          <div id="view-profile" class="card" style="display:none">
+            <h2>الملف الشخصي</h2>
+            <div class="small muted">تحكم في معلوماتك واطلع على تقدمك</div>
+
+            <div style="margin-top:12px" class="row">
+              <div class="col">
+                <label>الاسم</label>
+                <input id="profile-name">
+              </div>
+              <div class="col">
+                <label>الإيميل</label>
+                <input id="profile-email">
+              </div>
+            </div>
+
+            <div style="margin-top:12px">
+              <label>نبذة قصيرة</label>
+              <textarea id="profile-bio" rows="4" placeholder="خبرتك، مجالك، واهدافك"></textarea>
+            </div>
+
+            <div style="margin-top:12px">
+              <button class="btn" id="save-profile">حفظ</button>
+              <div id="profile-msg" class="small muted"></div>
+            </div>
+          </div>
+
+          <!-- Login (modal-like) -->
+          <div id="view-login" class="card" style="display:none">
+            <h2>تسجيل الدخول (تجريبي)</h2>
+            <div class="row">
+              <div class="col"><label>الإيميل</label><input id="login-email"></div>
+              <div class="col"><label>الاسم للعرض</label><input id="login-name"></div>
+            </div>
+            <div style="margin-top:10px"><button class="btn" id="do-login">دخول</button></div>
+          </div>
+
+        </div> <!-- /view-area -->
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <aside>
+        <div class="card">
+          <h3>Quick Actions</h3>
+          <div style="margin-top:8px">
+            <button class="btn" onclick="go('assessment')">ابدأ تشخيص</button>
+            <button class="btn outline" onclick="go('dashboard')">لوحة التحكم</button>
+            <button class="btn outline" onclick="go('profile')">الملف الشخصي</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4>ماذا تقدم DeepBlue؟</h4>
+          <ul class="small">
+            <li>خطة تعلم مخصصة مدعومة بالـ AI</li>
+            <li>كورسات تطبيقية وورش</li>
+            <li>بودكاست مهني وفرص تدريب</li>
+            <li>Mentorship وCareer Support</li>
+          </ul>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4>تابعنا</h4>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <div class="badge">Instagram</div>
+            <div class="badge">LinkedIn</div>
+            <div class="badge">YouTube</div>
+          </div>
+        </div>
+      </aside>
+
+    </main>
+
+    <footer>
+      DeepBlue © 2025 — Empower. Learn. Lead.
+    </footer>
+  </div>
+
+  <script>
+    /***********************
+     * DeepBlue Prototype JS
+     * Single-file SPA logic + mock AI simulation
+     ***********************/
+
+    // --------- utilities & state ----------
+    const state = {
+      user: JSON.parse(localStorage.getItem('db_user')||'null'),
+      plan: JSON.parse(localStorage.getItem('db_plan')||'null')
+    };
+
+    function saveState(){ localStorage.setItem('db_user', JSON.stringify(state.user)); localStorage.setItem('db_plan', JSON.stringify(state.plan)); }
+
+    function $(id){ return document.getElementById(id); }
+    function go(view){
+      // hide all view children
+      const views = ['view-landing','view-assessment','view-dashboard','view-course','view-profile','view-login'];
+      views.forEach(v=>document.getElementById(v).style.display='none');
+      if(view=='landing') document.getElementById('view-landing').style.display='block';
+      if(view=='assessment') document.getElementById('view-assessment').style.display='block';
+      if(view=='dashboard') {
+        renderDashboard();
+        document.getElementById('view-dashboard').style.display='block';
+      }
+      if(view=='course') document.getElementById('view-course').style.display='block';
+      if(view=='profile') document.getElementById('view-profile').style.display='block';
+      if(view=='login') document.getElementById('view-login').style.display='block';
+    }
+
+    // init UI
+    function init(){
+      // nav bindings
+      $('nav-dashboard').addEventListener('click', ()=>go('dashboard'));
+      $('nav-assess').addEventListener('click', ()=>go('assessment'));
+      $('nav-logout').addEventListener('click', logout);
+
+      // landing buttons
+      $('btn-start-assess').addEventListener('click', startFromLanding);
+      $('btn-signup').addEventListener('click', signUpQuick);
+      $('assess-next').addEventListener('click', runAssessment);
+      $('goto-dashboard').addEventListener('click', ()=>go('dashboard'));
+      $('do-login').addEventListener('click', doLogin);
+      $('btn-login').addEventListener && $('btn-login').addEventListener('click', ()=>go('login'));
+
+      // profile save
+      $('save-profile').addEventListener('click', saveProfile);
+
+      // login buttons
+      $('nav-username').innerText = state.user ? state.user.name : 'ضيف';
+      if(state.user) {
+        $('user-greet').innerText = state.user.name;
+        $('nav-username').innerText = state.user.name;
+      }
+
+      // skill pills toggling
+      document.querySelectorAll('.btn-outline-skill').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          btn.classList.toggle('selected');
+          btn.style.background = btn.classList.contains('selected') ? 'linear-gradient(90deg,var(--mid),var(--deep))' : 'transparent';
+          btn.style.color = btn.classList.contains('selected') ? 'white' : '';
+        });
+      });
+
+      // hash routing quick
+      window.onhashchange = ()=> { const h = location.hash.replace('#',''); if(h==='dashboard') go('dashboard') }
+      // default view
+      go('landing');
+    }
+
+    // ---------- Auth & user ----------
+    function signUpQuick(){
+      const name = $('input-name').value.trim();
+      const email = $('input-email').value.trim();
+      const role = $('select-role').value;
+      const field = $('input-field').value.trim();
+      if(!name || !email){ alert('اكتب اسم وبريد صالحين'); return; }
+      state.user = { name, email, role, field, created: Date.now() };
+      saveState();
+      $('nav-username').innerText = name;
+      $('user-greet').innerText = name;
+      alert('تم التسجيل! هانبدأ التشخيص بعد شوية');
+      go('assessment');
+    }
+    function doLogin(){
+      const name = $('login-name').value.trim() || 'ضيف';
+      const email = $('login-email').value.trim() || 'demo@example.com';
+      state.user = {name,email,role:'student',created:Date.now()};
+      saveState();
+      $('nav-username').innerText = name;
+      $('user-greet').innerText = name;
+      go('dashboard');
+    }
+    function logout(){
+      if(confirm('هل تريد تسجيل الخروج؟')){ localStorage.removeItem('db_user'); localStorage.removeItem('db_plan'); state.user=null; state.plan=null; saveState(); $('nav-username').innerText='ضيف'; go('landing'); }
+    }
+
+    // ---------- Assessment / AI flow ----------
+    function startFromLanding(){
+      // copy fields to user if provided
+      const name = $('input-name').value.trim();
+      const email = $('input-email').value.trim();
+      if(name && email && !state.user){
+        state.user = {name,email,role: $('select-role').value, field:$('input-field').value.trim(), created:Date.now()};
+        saveState();
+        $('nav-username').innerText = name;
+      }
+      go('assessment');
+    }
+
+    function runAssessment(){
+      // collect selected skills
+      const selected = Array.from(document.querySelectorAll('.btn-outline-skill.selected')).map(b=>b.dataset.val);
+      if(selected.length===0){ alert('اختاري مهارة واحدة على الأقل'); return; }
+
+      // show loading
+      $('assess-step').style.display='none';
+      $('assess-loading').style.display='block';
+
+      // simulate AI analysis (mock)
+      setTimeout(async ()=>{
+        // simulate call to AI - replace with real call in production
+        const result = await mockAI(selected, state.user);
+        // render result
+        $('assess-loading').style.display='none';
+        $('assess-result').style.display='block';
+        $('ai-result-text').innerText = result.summary;
+        renderLearningPath(result.path);
+        // persist plan
+        state.plan = result;
+        saveState();
+      }, 1200);
+    }
+
+    // Mock AI function: returns a recommended path (for demo)
+    async function mockAI(selectedSkills, user){
+      // This function simulates AI. Replace with real API call:
+      // const real = await callRealAI({selected:selectedSkills, profile:user});
+      // return real;
+      const summary = `تم تحديد مهاراتك: ${selectedSkills.join(', ')}. بناءً على ذلك، نقترح خطة عملية تركز على تطوير هذه المهارات تدريجيًا مع تطبيقات عملية ومحاكاة لبيئة العمل.`;
+      // create a faux learning path
+      const path = selectedSkills.map((s,i)=>({
+        id: s,
+        title: titleFromKey(s),
+        modules: [
+          {title: `${titleFromKey(s)} - أساسيات`, duration:'2 ساعات', type:'video'},
+          {title: `${titleFromKey(s)} - تمرين عملي`, duration:'3 ساعات', type:'exercise'},
+          {title: `${titleFromKey(s)} - مشروع مصغر`, duration:'5 ساعات', type:'project'}
+        ]
+      }));
+      return { summary, path, recommendedLevel:'Beginner', timestamp: Date.now() };
+    }
+
+    function titleFromKey(k){
+      const map = {
+        communication:'تواصل فعال',
+        presentation:'مهارات العرض',
+        team:'العمل الجماعي',
+        'ai-tools':'أدوات الذكاء الاصطناعي',
+        linkedin:'LinkedIn & Career',
+        research:'البحث العلمي',
+        'lab-skills':'مهارات مخبرية'
+      };
+      return map[k] || k;
+    }
+
+    function renderLearningPath(path){
+      const cont = $('learning-path'); cont.innerHTML='';
+      path.forEach(p=>{
+        const el = document.createElement('div');
+        el.className='card';
+        el.style.marginBottom='8px';
+        el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center">
+          <div><strong>${p.title}</strong><div class="small muted">مدة تقريبية: ${p.modules.reduce((a,m)=>a+parseInt(m.duration),0)} ساعة (تقدير)</div></div>
+          <div><button class="btn outline" onclick="openCourse('${p.id}')">ابدأ</button></div>
+        </div>`;
+        cont.appendChild(el);
+      });
+    }
+
+    // render dashboard with saved plan
+    function renderDashboard(){
+      if(!state.user){ go('landing'); return; }
+      $('view-dashboard').style.display='block';
+      $('user-greet').innerText = state.user.name || 'ضيف';
+      $('nav-username').innerText = state.user.name || 'ضيف';
+      // show plan summary
+      const cont = $('dashboard-path'); cont.innerHTML='';
+      if(state.plan && state.plan.path){
+        state.plan.path.forEach(p=>{
+          const d = document.createElement('div');
+          d.style.display='flex'; d.style.justifyContent='space-between'; d.style.alignItems='center';
+          d.style.borderBottom='1px dashed #eef6ff'; d.style.padding='8px 0';
+          d.innerHTML = `<div>
+            <div style="font-weight:700">${p.title}</div>
+            <div class="small muted">${p.modules.length} عناصر، مشروع نهائي</div>
+          </div>
+          <div><button class="btn" onclick="openCourse('${p.id}')">فتح</button></div>`;
+          cont.appendChild(d);
+        });
+        $('focus-skill').innerText = state.plan.path[0].title;
+      } else {
+        cont.innerHTML = '<div class="small muted">لم يتم تحديد خطة بعد. ابدأ التشخيص الآن.</div>';
+        $('focus-skill').innerText = '—';
+      }
+    }
+
+    // course open
+    function openCourse(id){
+      go('course');
+      const title = titleFromKey(id);
+      $('course-title').innerText = title;
+      $('course-tag').innerText = 'Skill';
+      // sample course body
+      const body = document.getElementById('course-body');
+      body.innerHTML = `
+        <div class="small muted">وصف الكورس</div>
+        <p>كورس عملي في <strong>${title}</strong> يتضمن فيديوهات وتمارين ومشروع نهائي.</p>
+        <h4>الوحدات</h4>
+        <ol>
+          <li>مقدمة: لماذا ${title} مهمة</li>
+          <li>أساسيات وطرق عملية</li>
+          <li>تمرين تطبيقي</li>
+          <li>مشروع نهائي</li>
+        </ol>
+        <div style="margin-top:12px">
+          <button class="btn" onclick="startModule('${id}')">ابدأ الوحدة الأولى</button>
+        </div>`;
+    }
+
+    function startModule(id){
+      alert('بدأت الوحدة الأولى - هذه محاكاة. سيتم تفعيل مهام تفاعلية في النسخة الحقيقية.');
+    }
+
+    // profile actions
+    function saveProfile(){
+      if(!state.user) return alert('سجل دخول أولاً');
+      state.user.name = $('profile-name').value.trim() || state.user.name;
+      state.user.email = $('profile-email').value.trim() || state.user.email;
+      state.user.bio = $('profile-bio').value.trim();
+      saveState();
+      $('profile-msg').innerText = 'تم الحفظ';
+      setTimeout(()=>$('profile-msg').innerText='',2000);
+      $('nav-username').innerText = state.user.name;
+    }
+
+    // ---------- Real AI integration notes ----------
+    async function callRealAI(payload){
+      /* PLACEHOLDER: Replace this with real AI call
+         Example using OpenAI (server-side):
+         POST /api/ai-assess { user, answers }
+         Server will call OpenAI with system and user prompts, return structured JSON.
+         Keep API keys secret on server side.
+
+         In production:
+         - send `payload` to your backend endpoint
+         - backend calls OpenAI API (ChatCompletion or Functions)
+         - backend validates & returns response.
+      */
+      throw new Error('Not implemented: connect to your backend AI endpoint');
+    }
+
+    // ---------- boot ----------
+    init();
+
+  </script>
+</body>
+</html>
